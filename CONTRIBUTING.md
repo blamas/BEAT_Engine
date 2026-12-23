@@ -9,7 +9,7 @@ Python 3.11+ and Julia 1.12 are required. From a virtual environment:
 ```sh
 python -m pip install -e ".[dev]"
 python -m pytest
-python -m ruff check src/beat_engine/*.py src/beat_engine/beat_contract tests scripts/release_tools.py
+python -m ruff check .
 python -m ruff format --check pyproject.toml scripts src tests
 python -m beat_engine instantiate --backend cpu
 julia --threads=2 --startup-file=no --project=src/beat_engine/julia_local src/beat_engine/julia_local/tests/runtests.jl

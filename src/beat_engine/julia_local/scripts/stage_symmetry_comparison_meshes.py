@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import meshio
-
 from blab.mesh_clean import AREA_TOL, MERGE_TOL, clean_mesh_file
 
 ROOT = Path(__file__).resolve().parents[1]
