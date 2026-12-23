@@ -39,7 +39,7 @@ jobs:
             ~/.julia/packages
             ~/.julia/registries
             ~/.julia/scratchspaces
-          key: julia-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.julia.outputs.julia-version }}-${{ github.job }}-${{ hashFiles('src/beat_engine/julia_local/**') }}
+          key: julia-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.julia.outputs.julia-version }}-${{ github.job }}-${{ hashFiles('src/beat_engine/julia_local/**', 'src/beat_engine/julia_engine/**') }}
           restore-keys: |
             julia-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.julia.outputs.julia-version }}-${{ github.job }}-
       - run: python -m pip install -e ".[dev]"
@@ -51,10 +51,13 @@ jobs:
       - run: julia --threads=2 --startup-file=no --project=src/beat_engine/julia_local src/beat_engine/julia_local/tests/runtests.jl
       - run: julia --threads=2 --startup-file=no --project=src/beat_engine/julia_local src/beat_engine/julia_local/tests/reference_tests.jl
       - run: python scripts/qualify_wall_scattering.py --backend cpu
+      # The wheel is pure Python, so one build covers every platform.
       - run: python -m build
+        if: runner.os == 'Linux'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: runner.os == 'Linux'
         with:
-          name: beat-engine-${{ matrix.os }}
+          name: beat-engine
           path: dist/*
 
   # The Metal backend, as far as a runner without a GPU can take it.
@@ -92,7 +95,7 @@ jobs:
             ~/.julia/packages
             ~/.julia/registries
             ~/.julia/scratchspaces
-          key: julia-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.julia.outputs.julia-version }}-${{ github.job }}-${{ hashFiles('src/beat_engine/julia_local/**', 'src/beat_engine/julia_metal/**') }}
+          key: julia-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.julia.outputs.julia-version }}-${{ github.job }}-${{ hashFiles('src/beat_engine/julia_local/**', 'src/beat_engine/julia_engine/**', 'src/beat_engine/julia_metal/**') }}
           restore-keys: |
             julia-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.julia.outputs.julia-version }}-${{ github.job }}-
       - run: python -m pip install -e .
@@ -136,7 +139,7 @@ jobs:
             ~/.julia/packages
             ~/.julia/registries
             ~/.julia/scratchspaces
-          key: julia-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.julia.outputs.julia-version }}-${{ github.job }}-${{ hashFiles('src/beat_engine/julia_local/**') }}
+          key: julia-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.julia.outputs.julia-version }}-${{ github.job }}-${{ hashFiles('src/beat_engine/julia_local/**', 'src/beat_engine/julia_engine/**') }}
           restore-keys: |
             julia-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.julia.outputs.julia-version }}-${{ github.job }}-
       - run: python -m pip install -e .
