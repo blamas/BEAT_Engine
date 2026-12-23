@@ -36,10 +36,11 @@ are separate contracts; preserve old supported fixtures and test round trips.
 5. Enable GitHub release immutability; complete all assets before publication.
    Application dependency adoption happens in separate PRs and on its own schedule.
 
-Release signing credentials belong in the GitHub `release` environment. Untrusted
-PRs run on hosted runners without release secrets. GPU qualification stays a
-maintainer-triggered workflow on trusted hardware. Do not run arbitrary fork code
-on persistent self-hosted machines.
+`release.yml` signs nothing and uses only the workflow token. If signing is added,
+keep its credentials in a GitHub `release` environment and set `environment: release`
+on the job that uses them. Untrusted PRs run on hosted runners without release
+secrets. GPU qualification stays a maintainer-triggered workflow on trusted
+hardware. Do not run arbitrary fork code on persistent self-hosted machines.
 
 Main is protected with required CI and PR review for contributors. The owner can
 merge their own PR after checks without a second maintainer; this exception is

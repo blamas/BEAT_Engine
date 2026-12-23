@@ -26,8 +26,11 @@ solves already default to fixed mode and keep their existing base-order defaults
 
 ## What it changes, and what it cannot
 
-Only the CPU source-request driver (`BeatEngineDriver.jl`) selects it, for both
-its fused Burton-Miller path and its four-operator path (`BLAB_BEAT_FUSED_BM=0`).
+Two drivers select it on the CPU backend: the source-request driver
+(`BeatEngineDriver.jl`), for both its fused Burton-Miller path and its
+four-operator path (`BLAB_BEAT_FUSED_BM=0`), and the compiled exterior driver
+(`BeatEngineCompiledDriver.jl`), which solves the exterior-only systems of
+`coupled_solver.jl`.
 
 Every library function defaults to the scalar kernel:
 `assemble_burton_miller_neumann_system_cpu(...; regular_kernel=:scalar)`,
@@ -39,13 +42,11 @@ for bit what they were:
 - CUDA, ROCm and Metal assembly, including the Metal and ROCm host-staged
   paths, which call the CPU assembly directly;
 - the CPU references the accelerator validators compare against;
-- every compiled-system solve in `coupled_solver.jl`: exterior-only systems and
-  coupled FEM-BEM(-LEM), monolithic and condensed, on any BEM backend, CPU
-  included. Opting the exterior-only CPU path in is one keyword
-  (`cpu_regular_kernel=beat_cpu_regular_kernel()`), left out until it has been
-  benchmarked on that path;
+- coupled FEM-BEM(-LEM) solves in `coupled_solver.jl`, monolithic and
+  condensed, on any BEM backend, CPU included;
 - singular, image-singular and near-pair corrections, which keep the scalar
-  Duffy kernels under either setting.
+  Duffy kernels under either setting (the singular pass has its own switch,
+  below).
 
 ## How it works
 

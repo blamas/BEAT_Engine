@@ -113,8 +113,8 @@ monolithic formulation remains available for validation. Interior-FEM-only
 solves have no BEM stage and run on the CPU path unchanged.
 
 The dense factorization stays on the CPU because Metal.jl provides no GPU LU,
-and the CPU LU runs through Accelerate-class BLAS. The backend's dense-size
-ceiling is therefore the same as the CPU backend's.
+and that LU runs on Julia's OpenBLAS, as described under MUMPS below. The
+backend's dense-size ceiling is therefore the same as the CPU backend's.
 
 There is no device-to-host transfer. The operators are allocated in Metal
 shared storage and handed to the CPU as `unsafe_wrap`ped `Array`s over the same
