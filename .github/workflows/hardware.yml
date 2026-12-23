@@ -10,10 +10,16 @@ on:
         type: choice
         options: [accelerator, wall-scattering]
         default: accelerator
+permissions:
+  contents: read
+concurrency:
+  group: hardware-${{ inputs.backend }}
+  cancel-in-progress: false
 jobs:
   wall-scattering:
     if: inputs.suite == 'wall-scattering' && (inputs.backend == 'metal' || inputs.backend == 'cuda')
     runs-on: [self-hosted, "${{ inputs.backend }}"]
+    timeout-minutes: 180
     env:
       SCATTERING_BACKEND: ${{ inputs.backend == 'metal' && 'cpu' || 'cuda' }}
     steps:
@@ -29,6 +35,7 @@ jobs:
   qualify:
     if: inputs.suite != 'wall-scattering'
     runs-on: [self-hosted, "${{ inputs.backend }}"]
+    timeout-minutes: 180
     env:
       BEAT_BACKEND: ${{ inputs.backend }}
     steps:
